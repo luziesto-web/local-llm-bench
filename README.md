@@ -76,7 +76,9 @@ the foundation blocks the stages built on it. The exact tasks and checks stay pr
    context and no out-of-memory errors.
 11. **A VRAM cache for MoE experts can beat the default placement, but not for every model**: llama.cpp's
    `--moe-cache-mib` keeps the hottest experts on the GPU. North Mini Code went from 22.8 to 36.3 tokens/s
-   (16K prompt) with a 4.5 GB cache; for Laguna and GLM it was no faster than the default. Other knobs (threads,
+   (16K prompt) with a 4.5 GB cache. For the other ten MoE models it was the same or slower than the default
+   (Lightning 24 -> 16, Flint 32 -> 24 tokens/s), and on two hybrid models (Qwen 3.6, Nemotron Cascade 2) it
+   crashed the GPU driver - so it is a per-model switch, not a default. Other knobs (threads,
    P-cores only, a smaller fit margin, a bigger batch) changed generation speed by less than 7%.
 
 ## Generation speed on 8 GB (64K context)
@@ -146,4 +148,4 @@ the files the model wrote; time = wall-clock minutes per episode.
 **How this was built**: the code was written by AI coding agents (Claude, ChatGPT/Codex) under my direction; the
 task ladder, the method, the decisions and the conclusions are mine.
 
-Updated hourly while runs are active. Last update: 2026-11-29 16:00 UTC.
+Updated hourly while runs are active. Last update: 2026-11-29 16:50 UTC.
