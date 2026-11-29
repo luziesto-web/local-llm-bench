@@ -332,6 +332,12 @@
   .mname { color: #d7dade; font-size: 12.5px; }
   .mconfig { color: #7f8792; font-size: 11.5px; }
   .rowlabel-mini { color: #6f7680; font-size: 10px; }
+  .mspeed { color: #8fa9bf; font-size: 11.5px; margin-right: 10px; white-space: nowrap; }
+  .mparams { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 4px 0 8px; font-size: 11.5px; }
+  .mparams .pchip { background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px;
+                    padding: 1px 6px; color: #b9bec5; }
+  .mparams .pchip.hw { color: #8fa9bf; border-color: rgba(118, 153, 184, .35); }
+  .mparams .pnote { color: var(--muted); }
   .mright {
     margin-left: auto;
     display: inline-flex;
@@ -880,6 +886,7 @@ function stageData(task, cell) {
     if (cell.tool_calls !== null && cell.tool_calls !== undefined) {
       actions = actionsRu(cell.tool_calls);
     }
+    if (cell.perf && cell.perf.tok_s) actions += " · " + cell.perf.tok_s.toFixed(1) + " т/с";
     result = cell.old_benchmark
       ? (cell.reason || cell.status_text || "—")
       : "итог: " + (cell.reason || cell.status_text || "—");
@@ -1011,6 +1018,27 @@ function updateStageRow(tr, task, cell) {
   setText(tr.querySelector(".stage-result"), data.result);
 }
 
+function paramsShort(row) {
+  return row.params && row.params.short ? row.params.short : "";
+}
+
+function paramsHtml(row) {
+  const p = row.params;
+  if (!p) return "";
+  let html = "";
+  for (const chip of p.chips || []) html += '<span class="pchip mono">' + esc(chip) + '</span>';
+  for (const chip of p.hw || []) html += '<span class="pchip hw mono">' + esc(chip) + '</span>';
+  if (p.options_vary) html += '<span class="pnote">параметры менялись между задачами, показаны самые частые</span>';
+  if (p.chips && p.chips.length && !(p.hw && p.hw.length)) html += '<span class="pnote">скорость и GPU не записаны</span>';
+  return html;
+}
+
+function paramsTitle(row) {
+  const p = row.params;
+  if (!p) return "";
+  return "\n" + [].concat(p.chips || [], p.hw || []).join("\n");
+}
+
 function modelBlock(c, row) {
   const key = "m:" + row.id;
   const open = isOpen(key, false);
@@ -1019,7 +1047,7 @@ function modelBlock(c, row) {
     badges += '<span class="row-badge">' + esc(badge) + '</span>';
   }
   let html = '<div class="model-block" data-model="' + esc(row.id) + '">' +
-    '<button type="button" class="model-head" data-model-toggle="' + esc(row.id) + '" aria-expanded="' + (open ? "true" : "false") + '" title="' + esc(row.title) + '">' +
+    '<button type="button" class="model-head" data-model-toggle="' + esc(row.id) + '" aria-expanded="' + (open ? "true" : "false") + '" title="' + esc(row.title + paramsTitle(row)) + '">' +
       '<span class="mlead">' +
       '<span class="chev">' + (open ? "▾" : "▸") + '</span>' +
       '<span data-dyn="livedot">' + liveDotHtml(row) + '</span>' +
@@ -1032,11 +1060,13 @@ function modelBlock(c, row) {
       '</span>' +
       '<span class="cellbar" data-dyn="cellbar">' + cellbarHtml(row) + '</span>' +
       '<span class="mright">' +
+        '<span class="mspeed mono">' + esc(paramsShort(row)) + '</span>' +
         '<span class="mcounts">' + esc(row.old_benchmark ? oldCountsLine(row.counts) : countsLine(row.counts)) + '</span>' +
         '<span class="mtime mono">' + esc(row.wall_display) + '</span>' +
       '</span>' +
     '</button>' +
-    '<div class="stage-wrap"' + (open ? "" : " hidden") + '>';
+    '<div class="stage-wrap"' + (open ? "" : " hidden") + '>' +
+    '<div class="mparams" data-dyn="mparams"' + (row.params ? "" : " hidden") + '>' + paramsHtml(row) + '</div>';
   if (!row.tasks.length) {
     html += '<p class="muted small empty-note">Задач нет.</p>';
   } else {
@@ -1196,10 +1226,13 @@ function updateModelBlock(block, row, oldMode) {
   setText(block.querySelector(".mcounts"),
     (oldMode || row.old_benchmark) ? oldCountsLine(row.counts) : countsLine(row.counts));
   setText(block.querySelector(".mtime"), row.wall_display);
+  setText(block.querySelector(".mspeed"), paramsShort(row));
+  const paramsBox = block.querySelector('[data-dyn="mparams"]');
+  if (paramsBox) { setHtml(paramsBox, paramsHtml(row)); paramsBox.hidden = !row.params; }
   setHtml(block.querySelector('[data-dyn="cellbar"]'), cellbarHtml(row));
   setHtml(block.querySelector('[data-dyn="livedot"]'), liveDotHtml(row));
   const head = block.querySelector(".model-head");
-  if (head && row.title) head.title = row.title;
+  if (head && row.title) head.title = row.title + paramsTitle(row);
   const stages = {};
   block.querySelectorAll("tr.stage").forEach(function (tr) {
     stages[tr.getAttribute("data-task")] = tr;
