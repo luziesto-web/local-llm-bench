@@ -64,6 +64,40 @@ the foundation blocks the stages built on it. The exact tasks and checks stay pr
    in VRAM (26 vs 17 tokens/s at 24K).
 7. **Check the task before blaming the model**: a High task solved 0/29 times partly because its spec left the
    lease-expiry boundary open; the spec now states it and the checks report independent groups.
+8. **Light contest closed (Nov 6-7)**: four Light-role configs were picked - gpt-oss 20B at low reasoning,
+   Qwen 3.6 (instruct, no reasoning), Gemma 4 12B and K2-Horizon 7B.
+9. **Mastermind (XL) arena**: on a 27-task agentic arena (planning, tool use, long files) the leaders so far are
+   Qwen 3.6 35B (18/27), Flint 40B at high reasoning (15/27) and gpt-oss 20B (14/27); Gemma 4 26B scored 11/27.
+   The newer MoE models (Laguna, North, Ornith, Nemotron Cascade 2, GLM 4.7 Flash) are being re-run: their first
+   arena runs were throttled by a bad GPU placement (see 10).
+10. **Do not hand-tune GPU layers for MoE on 8 GB**: a manual `num_gpu` makes Ollama offload whole layers, and
+   30B MoE models crawled at 2.6-13.5 tokens/s. Ollama's automatic placement (llama.cpp "fit") keeps attention and
+   KV cache on the GPU and moves only expert weights to the CPU: the same models run at 19-33 tokens/s with a 64K
+   context and no out-of-memory errors.
+11. **A VRAM cache for MoE experts can beat the default placement, but not for every model**: llama.cpp's
+   `--moe-cache-mib` keeps the hottest experts on the GPU. North Mini Code went from 22.8 to 36.3 tokens/s
+   (16K prompt) with a 4.5 GB cache; for Laguna and GLM it was no faster than the default. Other knobs (threads,
+   P-cores only, a smaller fit margin, a bigger batch) changed generation speed by less than 7%.
+
+## Generation speed on 8 GB (64K context)
+
+Warm model (the first request after a load is ~2x slower), Ollama 0.40.19, automatic placement, KV cache q8_0,
+flash attention on; generation tokens/s after a prompt of ~16K and ~60K tokens (Flint, gpt-oss: ~12K and ~45K).
+
+| Model | ~16K prompt | ~60K prompt | Notes |
+|---|---|---|---|
+| Nemotron 3.5 Bolt E4B | 156.4 | 70.8 | fits in VRAM |
+| Qwen 3.6 35B (MoE) | 38.4 | 37.7 | |
+| Ornith 1.5 35B (MoE) | 34.4 | 30.6 | its MTP draft head was slower (37-55% accepted) |
+| Laguna XS 2.1 (MoE) | 32.9 | 25.3 | |
+| Flint 40B (MoE) | 31.9 | 26.0 | |
+| Gemma 4 26B (MoE) | 28.6 | 25.8 | |
+| gpt-oss 20B | 25.2 | 22.0 | |
+| Nemotron 3.5 Lightning 30B | 24.4 | 23.0 | |
+| Nemotron Cascade 2 30B | 23.4 | 22.2 | |
+| North Mini Code 1.0 (MoE) | 22.8 | — | 36.3 / 25.3 with a 4.5 GB expert cache |
+| GLM 4.7 Flash | 21.4 | 16.8 | |
+| Qwen3-Coder 30B | 18.8 | 12.3 | |
 
 ## Results by model and level
 
@@ -102,8 +136,9 @@ the files the model wrote; time = wall-clock minutes per episode.
   every task has hidden checks run on the files the model wrote (`cases.py`, `light10_cases.py`).
 - **Method**: config matrix per model -> screen -> confirm on more seeds -> contest; context budgets calibrated
   from measured token use; hard time limits per episode (High: 12 min); a time-out is a model outcome.
-- **Models so far**: Gemma 4 (E2B/E4B), Qwen 3.5 (4B/9B), Qwen3-Coder 30B, Granite 4.2, gpt-oss 20B,
-  Nemotron 3.5 Lightning 30B, GLM 4.7 Flash, K2-Horizon 7B.
+- **Models so far**: Gemma 4 (E2B/E4B/12B/26B), Qwen 3.5 (4B/9B), Qwen 3.6 35B, Qwen3-Coder 30B, Granite 4.2,
+  gpt-oss 20B, Nemotron 3.5 (Lightning 30B, Bolt E4B), Nemotron Cascade 2 30B, GLM 4.7 Flash, K2-Horizon 7B,
+  Flint 40B, Ornith 1.5 35B, Laguna XS 2.1, North Mini Code 1.0.
 - **Results**: `runs/<run>/results.jsonl` - one line per episode (model, config, options, task, seed, code_pass,
   time, token use). The dashboard also provides redacted task conditions and clipped model turns, including
   reasoning and tool calls. Repeated request histories and local paths are not published.
@@ -111,4 +146,4 @@ the files the model wrote; time = wall-clock minutes per episode.
 **How this was built**: the code was written by AI coding agents (Claude, ChatGPT/Codex) under my direction; the
 task ladder, the method, the decisions and the conclusions are mine.
 
-Updated hourly while runs are active. Last update: 2026-11-29 15:00 UTC.
+Updated hourly while runs are active. Last update: 2026-11-29 15:48 UTC.
