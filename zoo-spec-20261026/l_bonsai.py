@@ -137,7 +137,7 @@ if __name__ == "__main__":
     z.runner.episode = episode
     llama, shim = bn.bring_up(NAME)
     try:
-        rc = z.run(argparse.Namespace(name=NAME, hours=a.hours, new_deadline=not a.resume, models=None,
+        rc = z.run(argparse.Namespace(name=NAME, hours=a.hours, new_deadline=True, models=None,
                                       profile="all", levels=["high"]))
     finally:
         bn.bring_down(llama, shim)
