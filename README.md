@@ -97,12 +97,12 @@ the files the model wrote; time = wall-clock minutes per episode.
 | k2-horizon-7b-q5 | 7/8 (88%) | 1.4 | 39/45 (87%) | 2.7 | 37/50 (74%) | 2.8 |
 | granite4.2-3b | 64/103 (62%) | 0.5 | — | — | — | — |
 | gemma4-e2b | 25/92 (27%) | 0.2 | — | — | — | — |
+| ternary-bonsai-2.5-27b | 43/48 (90%) | 0.5 | 15/15 (100%) | 1.9 | 16/26 (62%) | 2.3 |
 | granite4.2-8b | — | — | 50/88 (57%) | 1.0 | — | — |
 | gemma4-12b | — | — | — | — | 43/84 (51%) | 7.4 |
 | gpt-oss-20b | 3/8 (38%) | 1.6 | 3/8 (38%) | 1.6 | 40/53 (75%) | 3.3 |
 | nemotron-3.5-lightning-30b | — | — | — | — | 34/58 (59%) | 5.7 |
 | glm-4.7-flash | — | — | — | — | 22/51 (43%) | 2.4 |
-| ternary-bonsai-2.5-27b | 7/8 (88%) | 1.1 | 15/15 (100%) | 1.9 | 16/26 (62%) | 2.3 |
 | laguna-xs-2.1 | — | — | — | — | 23/36 (64%) | 2.0 |
 | qwen3.6-35b | — | — | — | — | 24/34 (71%) | 2.3 |
 | gemma4-26b | — | — | — | — | 20/30 (67%) | 5.2 |
@@ -133,4 +133,4 @@ the files the model wrote; time = wall-clock minutes per episode.
 **How this was built**: the code was written by AI coding agents (Claude, ChatGPT/Codex) under my direction; the
 task ladder, the method, the decisions and the conclusions are mine.
 
-Updated hourly while runs are active. Last update: 2026-12-18 01:00 UTC.
+Updated hourly while runs are active. Last update: 2026-12-18 02:00 UTC.
